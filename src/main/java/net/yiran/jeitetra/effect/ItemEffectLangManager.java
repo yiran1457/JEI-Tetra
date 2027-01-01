@@ -1,7 +1,7 @@
 package net.yiran.jeitetra.effect;
 
 import net.minecraft.util.Unit;
-import net.minecraftforge.client.event.RegisterClientReloadListenersEvent;
+import net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent;
 import net.yiran.jeitetra.util.I18nWrapper;
 import se.mickelus.tetra.effect.ItemEffect;
 

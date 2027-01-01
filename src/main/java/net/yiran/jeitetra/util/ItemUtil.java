@@ -1,9 +1,11 @@
 package net.yiran.jeitetra.util;
 
+import net.minecraft.advancements.critereon.ItemCustomDataPredicate;
 import net.minecraft.advancements.critereon.ItemPredicate;
-import net.minecraft.advancements.critereon.NbtPredicate;
+import net.minecraft.advancements.critereon.ItemSubPredicates;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.item.component.CustomData;
 
 import javax.annotation.Nullable;
 import java.util.List;
@@ -11,24 +13,16 @@ import java.util.List;
 public class ItemUtil {
     @Nullable
     public static List<ItemStack> getItemsFromItemPredicate(@Nullable ItemPredicate itemPredicate) {
-        if (itemPredicate == null) return null;
-        if (itemPredicate.items != null) {
-            if (itemPredicate.nbt.equals(NbtPredicate.ANY)) {
-                return itemPredicate.items.stream()
-                        .map(ItemStack::new)
-                        .toList();
-            } else {
-                return itemPredicate.items.stream()
-                        .map(item -> {
-                            var stack = new ItemStack(item);
-                            stack.setTag(itemPredicate.nbt.tag);
-                            return stack;
-                        })
-                        .toList();
-            }
-        } else if (itemPredicate.tag != null) {
-            return List.of(Ingredient.of(itemPredicate.tag).getItems());
-        }
-        return null;
+        if (itemPredicate == null || itemPredicate.items().isEmpty()) return null;
+        var components = itemPredicate.components().asPatch();
+        var customData = itemPredicate.subPredicates().get(ItemSubPredicates.CUSTOM_DATA);
+        return itemPredicate.items().get().stream()
+                .map(item -> {
+                    var stack = new ItemStack(item, 1, components);
+                    if (customData instanceof ItemCustomDataPredicate nbt)
+                        stack.set(DataComponents.CUSTOM_DATA, CustomData.of(nbt.value().tag()));
+                    return stack;
+                })
+                .toList();
     }
 }

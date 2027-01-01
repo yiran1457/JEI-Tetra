@@ -1,21 +1,21 @@
 package net.yiran.jeitetra;
 
-import net.minecraftforge.common.ForgeConfigSpec;
+import net.neoforged.neoforge.common.ModConfigSpec;
 
 import java.util.Arrays;
 import java.util.List;
 
 public class Config
 {
-    public static final ForgeConfigSpec SPEC;
-    private static final ForgeConfigSpec.Builder BUILDER = new ForgeConfigSpec.Builder();
-    public static final ForgeConfigSpec.ConfigValue<Boolean> JeiSubtypeScrollItem;
-    public static final ForgeConfigSpec.ConfigValue<Boolean> OutputReplacementItem;
-    public static final ForgeConfigSpec.ConfigValue<Boolean> ShowAllEffects;
-    public static final ForgeConfigSpec.ConfigValue<Boolean> ShowAllMaterials;
-    public static final ForgeConfigSpec.ConfigValue<Boolean> ShowAllImprovements;
-    public static final ForgeConfigSpec.ConfigValue<Boolean> FilterEmptyReplacement;
-    public static final ForgeConfigSpec.ConfigValue<List<String>> JeiSubtypeModularItem;
+    public static final ModConfigSpec SPEC;
+    private static final ModConfigSpec.Builder BUILDER = new ModConfigSpec.Builder();
+    public static final ModConfigSpec.ConfigValue<Boolean> JeiSubtypeScrollItem;
+    public static final ModConfigSpec.ConfigValue<Boolean> OutputReplacementItem;
+    public static final ModConfigSpec.ConfigValue<Boolean> ShowAllEffects;
+    public static final ModConfigSpec.ConfigValue<Boolean> ShowAllMaterials;
+    public static final ModConfigSpec.ConfigValue<Boolean> ShowAllImprovements;
+    public static final ModConfigSpec.ConfigValue<Boolean> FilterEmptyReplacement;
+    public static final ModConfigSpec.ConfigValue<List<? extends String>> JeiSubtypeModularItem;
 
     static {
         JeiSubtypeScrollItem = BUILDER
@@ -31,7 +31,7 @@ public class Config
         FilterEmptyReplacement = BUILDER
                 .define("FilterEmptyReplacement", true);
         JeiSubtypeModularItem = BUILDER
-                .define("JeiSubtypeModularItem", Arrays.asList(
+                .defineListAllowEmpty("JeiSubtypeModularItem", Arrays.asList(
                         "tetra:modular_toolbelt",
                         "tetra:modular_double",
                         "tetra:modular_bow",
@@ -39,7 +39,7 @@ public class Config
                         "tetra:modular_shield",
                         "tetra:modular_single",
                         "tetra:modular_sword"
-                ));
+                ), String::new, String.class::isInstance);
         SPEC = BUILDER.build();
     }
 }

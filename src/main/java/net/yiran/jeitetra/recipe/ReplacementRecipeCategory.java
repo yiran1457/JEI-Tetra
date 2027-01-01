@@ -8,9 +8,9 @@ import mezz.jei.api.recipe.IFocusGroup;
 import mezz.jei.api.recipe.RecipeType;
 import mezz.jei.api.recipe.category.AbstractRecipeCategory;
 import net.minecraft.client.Minecraft;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraftforge.registries.ForgeRegistries;
 import net.yiran.jeitetra.util.Drawables;
 import net.yiran.jeitetra.util.ItemUtil;
 import se.mickelus.tetra.module.ReplacementDefinition;
@@ -24,7 +24,7 @@ public class ReplacementRecipeCategory extends AbstractRecipeCategory<Replacemen
         super(
                 recipeType,
                 Component.translatable("jeitetra.replacement.title"),
-                guiHelper.createDrawableItemLike(ForgeRegistries.ITEMS.getValue(new ResourceLocation("tetra:basic_workbench"))),
+                guiHelper.createDrawableItemLike(BuiltInRegistries.ITEM.get(ResourceLocation.parse("tetra:basic_workbench"))),
                 Drawables.REPLACE_BACK_GROUND.getWidth() - 12, Drawables.REPLACE_BACK_GROUND.getHeight() - 12
         );
         mc = Minecraft.getInstance();

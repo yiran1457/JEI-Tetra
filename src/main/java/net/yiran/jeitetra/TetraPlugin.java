@@ -4,12 +4,12 @@ import mezz.jei.api.IModPlugin;
 import mezz.jei.api.JeiPlugin;
 import mezz.jei.api.constants.VanillaTypes;
 import mezz.jei.api.registration.*;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.CreativeModeTab;
-import net.minecraftforge.common.CreativeModeTabRegistry;
-import net.minecraftforge.fml.ModList;
-import net.minecraftforge.fml.loading.FMLEnvironment;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.neoforged.fml.ModList;
+import net.neoforged.fml.loading.FMLEnvironment;
+import net.neoforged.neoforge.common.CreativeModeTabRegistry;
 import net.yiran.jeitetra.ingredient.ImprovementDataIngredient;
 import net.yiran.jeitetra.ingredient.ItemEffectIngredient;
 import net.yiran.jeitetra.ingredient.MaterialDataIngredient;
@@ -40,7 +40,7 @@ import static net.yiran.jeitetra.JEITetra.TMRVLOAD;
 public class TetraPlugin implements IModPlugin {
     @Override
     public ResourceLocation getPluginUid() {
-        return new ResourceLocation(JEITetra.MODID, "common");
+        return ResourceLocation.fromNamespaceAndPath(JEITetra.MODID, "common");
     }
 
     @Override
@@ -57,9 +57,9 @@ public class TetraPlugin implements IModPlugin {
             registration.registerSubtypeInterpreter(ScrollItem.instance, ScrollSubtypeInterpreter.INSTANCE);
         JeiSubtypeModularItem.get()
                 .stream()
-                .map(ResourceLocation::new)
-                .map(ForgeRegistries.ITEMS::getValue)
-                .filter(Objects::nonNull)
+                .map(ResourceLocation::parse)
+                .map(BuiltInRegistries.ITEM::getOptional)
+                .flatMap(Optional::stream)
                 .forEach(item -> registration.registerSubtypeInterpreter(item, ModularSubtypeInterpreter.INSTANCE));
     }
 
@@ -140,8 +140,8 @@ public class TetraPlugin implements IModPlugin {
 
     @Override
     public void registerRecipeCatalysts(IRecipeCatalystRegistration registration) {
-        var basicWorkbench = ForgeRegistries.ITEMS.getValue(new ResourceLocation("tetra:basic_workbench"));
-        var forgedWorkbench = ForgeRegistries.ITEMS.getValue(new ResourceLocation("tetra:forged_workbench"));
+        var basicWorkbench = BuiltInRegistries.ITEM.get(ResourceLocation.parse("tetra:basic_workbench"));
+        var forgedWorkbench = BuiltInRegistries.ITEM.get(ResourceLocation.parse("tetra:forged_workbench"));
         registration.addRecipeCatalysts(ActionRecipeCategory.recipeType, basicWorkbench, forgedWorkbench);
         registration.addRecipeCatalysts(ReplacementRecipeCategory.recipeType, basicWorkbench, forgedWorkbench);
     }

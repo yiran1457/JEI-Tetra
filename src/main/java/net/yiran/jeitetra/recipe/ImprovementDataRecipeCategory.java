@@ -10,9 +10,9 @@ import mezz.jei.api.recipe.RecipeType;
 import mezz.jei.api.recipe.category.AbstractRecipeCategory;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.navigation.ScreenPosition;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraftforge.registries.ForgeRegistries;
 import net.yiran.jeitetra.ingredient.ImprovementDataIngredient;
 import net.yiran.jeitetra.ingredient.ItemEffectIngredient;
 import net.yiran.jeitetra.ingredient.renderer.ImprovementRecipeIngredientRenderer;
@@ -26,7 +26,7 @@ public class ImprovementDataRecipeCategory extends AbstractRecipeCategory<Improv
     public ImprovementDataRecipeCategory(IGuiHelper guiHelper) {
         super(
                 recipeType, Component.translatable("jeitetra.improvement.title"),
-                guiHelper.createDrawableItemLike(ForgeRegistries.ITEMS.getValue(new ResourceLocation("tetra:planar_stabilizer"))), 175, 200
+                guiHelper.createDrawableItemLike(BuiltInRegistries.ITEM.get(ResourceLocation.parse("tetra:planar_stabilizer"))), 175, 200
         );
     }
 
@@ -55,7 +55,7 @@ public class ImprovementDataRecipeCategory extends AbstractRecipeCategory<Improv
     @Override
     public void draw(ImprovementData recipe, IRecipeSlotsView recipeSlotsView, GuiGraphics guiGraphics, double mouseX, double mouseY) {
         guiGraphics.blit(
-                new ResourceLocation("jeitetra", "textures/gui/background2.png"),
+                ResourceLocation.fromNamespaceAndPath("jeitetra", "textures/gui/background2.png"),
                 -8, -8, 0,
                 0, 0,
                 192, 220,

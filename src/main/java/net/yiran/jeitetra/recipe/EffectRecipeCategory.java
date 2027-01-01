@@ -10,11 +10,11 @@ import mezz.jei.api.recipe.RecipeType;
 import mezz.jei.api.recipe.category.AbstractRecipeCategory;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FormattedText;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.registries.ForgeRegistries;
 import net.yiran.jeitetra.effect.ItemEffectLangManager;
 import net.yiran.jeitetra.ingredient.ItemEffectIngredient;
 import net.yiran.jeitetra.ingredient.renderer.ItemEffectRecipeIngredientRenderer;
@@ -34,7 +34,7 @@ public class EffectRecipeCategory extends AbstractRecipeCategory<ItemEffect> {
 
     public EffectRecipeCategory(IGuiHelper guiHelper) {
         super(recipeType, Component.translatable("jeitetra.alleffect.title"),
-                guiHelper.createDrawableItemLike(ForgeRegistries.ITEMS.getValue(new ResourceLocation("tetra:pristine_quartz"))), 175, 200);
+                guiHelper.createDrawableItemLike(BuiltInRegistries.ITEM.get(ResourceLocation.parse("tetra:pristine_quartz"))), 175, 200);
         mc = Minecraft.getInstance();
     }
 
@@ -64,7 +64,7 @@ public class EffectRecipeCategory extends AbstractRecipeCategory<ItemEffect> {
     @Override
     public void draw(ItemEffect recipe, IRecipeSlotsView recipeSlotsView, GuiGraphics guiGraphics, double mouseX, double mouseY) {
         guiGraphics.blit(
-                new ResourceLocation("jeitetra", "textures/gui/background2.png"),
+                ResourceLocation.fromNamespaceAndPath("jeitetra", "textures/gui/background2.png"),
                 -8, -8, 0,
                 0, 0,
                 192, 220,
@@ -80,9 +80,11 @@ public class EffectRecipeCategory extends AbstractRecipeCategory<ItemEffect> {
             guiGraphics.drawWordWrap(font, FormattedText.of(I18nWrapper.getWithDefParam(ItemEffectLangManager.instance.getDescKey(recipe))), 6, 30, 175 - 12, -1);
         } else {
             guiGraphics.drawString(font, "§7Cann't find any description in :", 6, 30, -1, false);
-            guiGraphics.drawString(font, "§8jeitetra.effect." + effect + ".desc", 6, 40, -1, false);
-            guiGraphics.drawString(font, "§8tetra.stats." + effect + ".tooltip", 6, 50, -1, false);
-            guiGraphics.drawString(font, "§8tetra.stats." + effect + ".tooltip_short", 6, 60, -1, false);
+            guiGraphics.drawWordWrap(font, FormattedText.of(
+                    "§8jeitetra.effect." + effect + ".desc\n" +
+                    "§8tetra.stats." + effect + ".tooltip\n" +
+                    "§8tetra.stats." + effect + ".tooltip_short"
+            ), 6, 40, 175 - 12, -1);
         }
     }
 }

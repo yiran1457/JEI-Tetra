@@ -10,14 +10,15 @@ import mezz.jei.api.recipe.RecipeType;
 import mezz.jei.api.recipe.category.AbstractRecipeCategory;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraftforge.registries.ForgeRegistries;
 import net.yiran.jeitetra.util.Drawables;
 import net.yiran.jeitetra.util.I18nWrapper;
 import net.yiran.jeitetra.util.ItemUtil;
 import se.mickelus.mutil.gui.GuiElement;
 import se.mickelus.mutil.gui.GuiString;
+import se.mickelus.mutil.gui.GuiStringSmall;
 import se.mickelus.tetra.blocks.workbench.action.ConfigActionImpl;
 import se.mickelus.tetra.blocks.workbench.gui.ToolRequirementGui;
 import se.mickelus.tetra.properties.PropertyHelper;
@@ -30,7 +31,7 @@ public class ActionRecipeCategory extends AbstractRecipeCategory<ConfigActionImp
     public ActionRecipeCategory(IGuiHelper guiHelper) {
         this(
                 Component.translatable("jeitetra.action.title"),
-                guiHelper.createDrawableItemLike(ForgeRegistries.ITEMS.getValue(new ResourceLocation("tetra:geode"))),
+                guiHelper.createDrawableItemLike(BuiltInRegistries.ITEM.get(ResourceLocation.parse("tetra:geode"))),
                 150,
                 42
         );
@@ -60,8 +61,10 @@ public class ActionRecipeCategory extends AbstractRecipeCategory<ConfigActionImp
         group.addChild(element);
         var loot = new GuiString(1,20, I18nWrapper.get("jeitetra.action.loot.info"));
         group.addChild(loot);
-        var text = new GuiString(1, 30, recipe.lootTable.toString());
-        group.addChild(text);
+        var text = recipe.lootTable.toString();
+        group.addChild(mc.font.width(text) > getWidth() - 2
+                ? new GuiStringSmall(1, 32, text)
+                : new GuiString(1, 30, text));
         group.draw(guiGraphics, 0, 0,
                 mc.getWindow().getScreenWidth(), mc.getWindow().getScreenHeight(),
                 (int) mouseX, (int) mouseY,

@@ -2,8 +2,6 @@ package net.yiran.jeitetra.util;
 
 import mezz.jei.api.recipe.RecipeIngredientRole;
 import mezz.jei.common.Internal;
-import mezz.jei.library.focus.Focus;
-import mezz.jei.library.ingredients.TypedIngredient;
 import net.yiran.jeitetra.effect.ItemEffectLangManager;
 import net.yiran.jeitetra.ingredient.ItemEffectIngredient;
 import se.mickelus.mutil.gui.GuiClickable;
@@ -31,8 +29,9 @@ public class GuiEffectRecipe extends GuiClickable {
     }
 
     public static void openRecipe(ItemEffect effect) {
-        Internal.getJeiRuntime().getRecipesGui().show(
-                new Focus<>(RecipeIngredientRole.OUTPUT, TypedIngredient.createUnvalidated(ItemEffectIngredient.INSTANCE, effect))
+        var runtime = Internal.getJeiRuntime();
+        runtime.getGuiRuntime().getRecipesGui().show(
+                runtime.getJeiHelpers().getFocusFactory().createFocus(RecipeIngredientRole.OUTPUT, ItemEffectIngredient.INSTANCE, effect)
         );
     }
 }

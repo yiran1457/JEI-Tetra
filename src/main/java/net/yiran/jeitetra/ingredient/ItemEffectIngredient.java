@@ -34,9 +34,9 @@ public class ItemEffectIngredient implements BasicIngredient<ItemEffect> {
                 .replaceAll("([a-z])([A-Z])", "$1_$2")
                 .toLowerCase();
         if (name.contains(":")) {
-            return new ResourceLocation(name);
+            return ResourceLocation.parse(name);
         }
-        return new ResourceLocation("tetra", name);
+        return ResourceLocation.fromNamespaceAndPath("tetra", name);
     }
 
     @Override
@@ -95,9 +95,9 @@ public class ItemEffectIngredient implements BasicIngredient<ItemEffect> {
 
     public ResourceLocation getResourceLocation(String name) {
         if (name.contains(":")) {
-            return new ResourceLocation("jeitetra", "textures/effects/" + name.replace(":", "/") + ".png");
+            return ResourceLocation.fromNamespaceAndPath("jeitetra", "textures/effects/" + name.replace(":", "/") + ".png");
         }
-        return new ResourceLocation("jeitetra", "textures/effects/tetra/" + name + ".png");
+        return ResourceLocation.fromNamespaceAndPath("jeitetra", "textures/effects/tetra/" + name + ".png");
     }
 
     @Override
