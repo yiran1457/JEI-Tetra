@@ -44,7 +44,7 @@ public class GuiCustomData extends GuiElement {
             Multimap<String, String> multimap = HashMultimap.create();
             materialData.attributes
                     .entries().stream()
-                    .forEach(e -> multimap.put(I18nWrapper.get(e.getKey().getDescriptionId()), getAttributeModifierValue(e.getValue())));
+                    .forEach(e -> multimap.put(I18nWrapper.get(e.getKey().value().getDescriptionId()), getAttributeModifierValue(e.getValue())));
             addChild(new GuiMultiInfo(5, "attributes", multimap
             ));
         }
@@ -109,7 +109,7 @@ public class GuiCustomData extends GuiElement {
             Multimap<String, String> multimap = HashMultimap.create();
             variantData.attributes
                     .entries().stream()
-                    .forEach(e -> multimap.put(I18nWrapper.get(e.getKey().getDescriptionId()), getAttributeModifierValue(e.getValue())));
+                    .forEach(e -> multimap.put(I18nWrapper.get(e.getKey().value().getDescriptionId()), getAttributeModifierValue(e.getValue())));
             addChild(new GuiMultiInfo(5, "attributesT", multimap
             ));
         }
@@ -146,11 +146,11 @@ public class GuiCustomData extends GuiElement {
     }
 
     public String getAttributeModifierValue(AttributeModifier modifier) {
-        String color = modifier.getAmount() > 0 ? "§a" : "§4";
-        if (modifier.getOperation().toValue() == 0) {
-            return color + modifier.getAmount();
+        String color = modifier.amount() > 0 ? "§a" : "§4";
+        if (modifier.operation() == AttributeModifier.Operation.ADD_VALUE) {
+            return color + modifier.amount();
         } else {
-            return color + modifier.getAmount() * 100 + "%";
+            return color + modifier.amount() * 100 + "%";
         }
     }
 

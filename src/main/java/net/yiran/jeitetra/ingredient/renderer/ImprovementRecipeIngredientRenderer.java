@@ -4,6 +4,7 @@ import mezz.jei.api.ingredients.IIngredientRenderer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.yiran.jeitetra.util.I18nWrapper;
 import se.mickelus.tetra.items.modular.IModularItem;
@@ -28,7 +29,7 @@ public class ImprovementRecipeIngredientRenderer implements IIngredientRenderer<
     public void render(GuiGraphics guiGraphics, ImprovementData improvementData) {
         var font = Minecraft.getInstance().font;
         var color = (improvementData.key.hashCode() & 0x00FFFFFF) | 0xCC000000;
-        String drawString = I18nWrapper.get(IModularItem.getImprovementName(improvementData.key, improvementData.level));
+        String drawString = I18nWrapper.get(IModularItem.getImprovementName(improvementData.key, improvementData.level, ItemStack.EMPTY));
         var z = drawString;
         guiGraphics.pose().pushPose();
 
@@ -45,7 +46,7 @@ public class ImprovementRecipeIngredientRenderer implements IIngredientRenderer<
     @SuppressWarnings("removal")
     public List<Component> getTooltip(ImprovementData improvementData, TooltipFlag tooltipFlag) {
         return List.of(
-                Component.literal(IModularItem.getImprovementName(improvementData.key, improvementData.level)),
+                Component.literal(IModularItem.getImprovementName(improvementData.key, improvementData.level, ItemStack.EMPTY)),
                 Component.literal(improvementData.key)
         );
     }

@@ -29,7 +29,7 @@ public class MaterialDataIngredient implements BasicIngredient<MaterialData> {
 
     @Override
     public ResourceLocation getResourceLocation(MaterialData materialData) {
-        return new ResourceLocation("tetra", "material");
+        return ResourceLocation.fromNamespaceAndPath("tetra", "material");
     }
 
     @Override

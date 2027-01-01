@@ -19,8 +19,7 @@ public class GuiElementRecipeWidget implements IRecipeWidget, IJeiGuiEventListen
     }
 
     @Override
-    @SuppressWarnings("removal")
-    public void draw(GuiGraphics guiGraphics, double mouseX, double mouseY) {
+    public void drawWidget(GuiGraphics guiGraphics, double mouseX, double mouseY) {
         element.updateFocusState(0, 0, (int) mouseX, (int) mouseY);
         element.draw(guiGraphics, 0, 0, rect.width(), rect.height(), (int) mouseX, (int) mouseY, 1);
     }
@@ -37,8 +36,8 @@ public class GuiElementRecipeWidget implements IRecipeWidget, IJeiGuiEventListen
     }
 
     @Override
-    public boolean mouseScrolled(double mouseX, double mouseY, double scrollDelta) {
-        return element.onMouseScroll((int) mouseX, (int) mouseY, scrollDelta);
+    public boolean mouseScrolled(double mouseX, double mouseY, double scrollDeltaX, double scrollDeltaY) {
+        return element.onMouseScroll((int) mouseX, (int) mouseY, scrollDeltaY);
     }
 
     @Override

@@ -7,6 +7,7 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.yiran.jeitetra.util.helper.ImprovementDataHelper;
 import org.jetbrains.annotations.Nullable;
@@ -21,7 +22,7 @@ public class ImprovementDataIngredient implements BasicIngredient<ImprovementDat
 
     @Override
     public String getDisplayName(ImprovementData improvementData) {
-        return IModularItem.getImprovementName(improvementData.key, improvementData.level);
+        return IModularItem.getImprovementName(improvementData.key, improvementData.level, ItemStack.EMPTY);
     }
 
     @Override
@@ -98,7 +99,7 @@ public class ImprovementDataIngredient implements BasicIngredient<ImprovementDat
         pose.translate(0, 22, 256);
         guiGraphics.drawString(
                 Minecraft.getInstance().font,
-                Minecraft.getInstance().font.getSplitter().formattedHeadByWidth(IModularItem.getImprovementName(improvementData.key, improvementData.level), 9 * 4, Style.EMPTY),
+                Minecraft.getInstance().font.getSplitter().formattedHeadByWidth(IModularItem.getImprovementName(improvementData.key, improvementData.level, ItemStack.EMPTY), 9 * 4, Style.EMPTY),
                 0, 0,
                 -1, false
         );

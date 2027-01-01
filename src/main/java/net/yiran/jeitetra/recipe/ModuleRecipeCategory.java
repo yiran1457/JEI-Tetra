@@ -11,9 +11,9 @@ import mezz.jei.api.recipe.category.AbstractRecipeCategory;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.navigation.ScreenPosition;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraftforge.registries.ForgeRegistries;
 import net.yiran.jeitetra.ingredient.ImprovementDataIngredient;
 import net.yiran.jeitetra.ingredient.ItemEffectIngredient;
 import net.yiran.jeitetra.ingredient.MaterialDataIngredient;
@@ -33,7 +33,7 @@ public class ModuleRecipeCategory extends AbstractRecipeCategory<ModuleData> {
 
     public ModuleRecipeCategory(IGuiHelper guiHelper) {
         super(recipeType, Component.translatable("jeitetra.module.title"),
-                guiHelper.createDrawableItemLike(ForgeRegistries.ITEMS.getValue(new ResourceLocation("tetra:earthpiercer"))), 175, 200);
+                guiHelper.createDrawableItemLike(BuiltInRegistries.ITEM.get(ResourceLocation.parse("tetra:earthpiercer"))), 175, 200);
         mc = Minecraft.getInstance();
     }
 
@@ -64,7 +64,7 @@ public class ModuleRecipeCategory extends AbstractRecipeCategory<ModuleData> {
     @Override
     public void draw(ModuleData recipe, IRecipeSlotsView recipeSlotsView, GuiGraphics guiGraphics, double mouseX, double mouseY) {
         guiGraphics.blit(
-                new ResourceLocation("jeitetra", "textures/gui/background2.png"),
+                ResourceLocation.fromNamespaceAndPath("jeitetra", "textures/gui/background2.png"),
                 -8, -8, 0,
                 0, 0,
                 192, 220,

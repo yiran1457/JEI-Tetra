@@ -5,7 +5,6 @@ import com.mojang.datafixers.util.Either;
 import com.yanny.aci.api.IWidget;
 import com.yanny.aci.api.Rect;
 import com.yanny.aci.api.RelativeRect;
-import com.yanny.aci.compatibility.ScrollableTooltip;
 import com.yanny.aci.tooltip.CoreTooltipUtils;
 import com.yanny.aci.tooltip.TooltipLine;
 import com.yanny.aci.tooltip.TooltipNodePalette;
@@ -43,8 +42,9 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.navigation.ScreenPosition;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
@@ -55,7 +55,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.registries.ForgeRegistries;
 import net.yiran.jeitetra.util.Drawables;
 import net.yiran.jeitetra.util.I18nWrapper;
 import net.yiran.jeitetra.util.ItemUtil;
@@ -65,6 +64,7 @@ import oshi.util.tuples.Pair;
 import oshi.util.tuples.Triplet;
 import se.mickelus.mutil.gui.GuiElement;
 import se.mickelus.mutil.gui.GuiString;
+import se.mickelus.mutil.gui.GuiStringSmall;
 import se.mickelus.tetra.blocks.workbench.action.ConfigActionImpl;
 import se.mickelus.tetra.blocks.workbench.gui.ToolRequirementGui;
 import se.mickelus.tetra.properties.PropertyHelper;
@@ -74,18 +74,7 @@ import java.util.function.BiFunction;
 
 /**
  * 带 AdvancedLootInfo (ALI) 战利品表预览的 Tetra 工作台动作分类。
- * <p>
- * 注意：这里用到的都是 ALI 的内部类（非公开 API），ALI 每次大版本更新都可能改签名。
- * 当前实现针对 ALI 2.4.0+（已对 2.4.0 / 2.5.0 的字节码逐一核对过引用）。
- * 与 1.x 相比的主要变化：
- * <ul>
- *     <li>{@code GenericUtils.decompressLootData} 改为返回 (战利品表, 交易) 两个 {@code Map}，{@code GenericUtils.LootData} 被移除；</li>
- *     <li>{@code IItemNode.getCount()} 的返回类型从 {@code RangeValue} 改为 {@code NumberExpr}，数量显示改用 {@link TooltipUtils#getSlotCount}；</li>
- *     <li>提示框改用 {@link CoreTooltipUtils#toLines} + {@link ScrollableTooltip}；</li>
- *     <li>2.5.0 起 {@code ClientUtils.addSlotWidget(Either, IDataNode, RelativeRect)} 变为 {@code final}，
- *     并新增抽象方法 {@code addSlotWidget(List, RelativeRect)}，所以不能再继承 {@code ClientUtils}，
- *     改用 {@link LootSlotCollector} 直接实现接口，同时兼容两种签名。</li>
- * </ul>
+ * 适配 ALI 3.0.0 和 AdvancedCoreInfo 1.7.0。
  */
 @SuppressWarnings({"removal", "all"})
 public class AliActionRecipeCategory extends ActionRecipeCategory {
@@ -105,7 +94,7 @@ public class AliActionRecipeCategory extends ActionRecipeCategory {
     public AliActionRecipeCategory(IGuiHelper guiHelper) {
         super(
                 Component.translatable("jeitetra.action.title"),
-                guiHelper.createDrawableItemLike(ForgeRegistries.ITEMS.getValue(new ResourceLocation("tetra:geode"))),
+                guiHelper.createDrawableItemLike(BuiltInRegistries.ITEM.get(ResourceLocation.parse("tetra:geode"))),
                 WIDTH,
                 HEIGHT
         );
@@ -116,8 +105,8 @@ public class AliActionRecipeCategory extends ActionRecipeCategory {
     public static void updateLootData(byte[] fullCompressedData) {
         LOOT_DATA.clear();
 
-        // ALI 2.x: (lootData, tradeData)。与 ALI 自己的 JEI 插件一样，直接用 clientRegistry 作为解码用的 IClientUtils
-        Map<ResourceLocation, IDataNode> lootData = GenericUtils.decompressLootData(getClientRegistry(), fullCompressedData).getA();
+        // ALI 3.0.0： (lootData, tradeData)。与 ALI 自己的 JEI 插件一样，直接用 clientRegistry 作为解码用的 IClientUtils
+        Map<ResourceLocation, IDataNode> lootData = GenericUtils.decompressLootData(getClientRegistry(), fullCompressedData, Minecraft.getInstance().level.registryAccess()).getA();
 
         for (Map.Entry<ResourceLocation, IDataNode> entry : lootData.entrySet()) {
             IDataNode node = entry.getValue();
@@ -188,8 +177,10 @@ public class AliActionRecipeCategory extends ActionRecipeCategory {
         group.addChild(element);
         var loot = new GuiString(1, 20, I18nWrapper.get("jeitetra.action.loot.info"));
         group.addChild(loot);
-        var text = new GuiString(1, 30, recipe.lootTable.toString());
-        group.addChild(text);
+        var text = recipe.lootTable.toString();
+        group.addChild(mc.font.width(text) > getWidth() - 2
+                ? new GuiStringSmall(1, 32, text)
+                : new GuiString(1, 30, text));
         group.draw(guiGraphics, 0, 0,
                 mc.getWindow().getScreenWidth(), mc.getWindow().getScreenHeight(),
                 (int) mouseX, (int) mouseY,
@@ -231,7 +222,7 @@ public class AliActionRecipeCategory extends ActionRecipeCategory {
                                 TooltipUtils.getStyle(), TooltipUtils.getNumberOptions());
 
                         if (!lines.isEmpty()) {
-                            tooltipBuilder.add(new ScrollableTooltip(lines));
+                            tooltipBuilder.add(TooltipUtils.createTooltip(lines));
                         }
                     });
 
@@ -295,10 +286,6 @@ public class AliActionRecipeCategory extends ActionRecipeCategory {
 
     /**
      * 收集 ALI 布局时生成的物品格子位置。
-     * <p>
-     * 不继承 ALI 的 {@code ClientUtils}：它的 {@code addSlotWidget(Either, IDataNode, RelativeRect)} 在 2.5.0 起是 {@code final}，
-     * 而 2.4.x 只有这个三参数版本。这里直接实现接口，两种签名都接住，其余方法都委托给 ALI 的 clientRegistry
-     * （与 {@code ClientUtils} 的做法相同）。
      */
     private static final class LootSlotCollector implements IWidgetUtils, IClientUtils {
         private final List<LootSlot> slots;
@@ -307,13 +294,12 @@ public class AliActionRecipeCategory extends ActionRecipeCategory {
             this.slots = slots;
         }
 
-        // ALI 2.4.x 的物品控件调用这个；2.5.0+ 的物品控件同样调用这个（交易控件才调用下面的 List 版本）
         @Override
         public void addSlotWidget(Either<ItemStack, TagKey<? extends ItemLike>> item, IDataNode entry, RelativeRect rect) {
             slots.add(new LootSlot(List.of(entry), rect));
         }
 
-        // ALI 2.5.0+ 新增的接口方法；在 2.4.x 上只是一个不会被调用的普通方法
+        @Override
         public void addSlotWidget(List<IDataNode> options, RelativeRect rect) {
             if (!options.isEmpty()) {
                 slots.add(new LootSlot(List.copyOf(options), rect));
@@ -334,7 +320,7 @@ public class AliActionRecipeCategory extends ActionRecipeCategory {
 
         @NotNull
         @Override
-        public BiFunction<IClientUtils, FriendlyByteBuf, IDataNode> getDataNodeFactory(ResourceLocation id) {
+        public BiFunction<IClientUtils, RegistryFriendlyByteBuf, IDataNode> getDataNodeFactory(ResourceLocation id) {
             return getClientRegistry().getDataNodeFactory(id);
         }
 
@@ -368,7 +354,7 @@ public class AliActionRecipeCategory extends ActionRecipeCategory {
         private IDataNode getDisplayedOption(ItemStack displayed) {
             if (options.size() > 1) {
                 for (IDataNode option : options) {
-                    if (((IItemNode) option).getItems().stream().anyMatch(stack -> ItemStack.isSameItemSameTags(stack, displayed))) {
+                    if (((IItemNode) option).getItems().stream().anyMatch(stack -> ItemStack.isSameItemSameComponents(stack, displayed))) {
                         return option;
                     }
                 }
@@ -434,8 +420,8 @@ public class AliActionRecipeCategory extends ActionRecipeCategory {
         }
 
         @Override
-        public boolean handleMouseScrolled(double mouseX, double mouseY, double scrollDeltaY) {
-            return widget.handleMouseScrolled(mouseX, mouseY, scrollDeltaY);
+        public boolean handleMouseScrolled(double mouseX, double mouseY, double scrollDeltaX, double scrollDeltaY) {
+            return widget.handleMouseScrolled(mouseX, mouseY, scrollDeltaX, scrollDeltaY);
         }
 
         @Override
