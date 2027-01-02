@@ -8,31 +8,32 @@ import mezz.jei.api.recipe.IFocusGroup;
 import mezz.jei.api.recipe.RecipeIngredientRole;
 import mezz.jei.api.recipe.RecipeType;
 import mezz.jei.api.recipe.category.AbstractRecipeCategory;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.registries.ForgeRegistries;
+import net.yiran.jeitetra.gui.RenderCache;
+import net.yiran.jeitetra.gui.RenderLabel;
 import net.yiran.jeitetra.ingredient.ImprovementDataIngredient;
 import net.yiran.jeitetra.ingredient.ItemEffectIngredient;
 import net.yiran.jeitetra.ingredient.MaterialDataIngredient;
 import net.yiran.jeitetra.material.MaterialDataHelper;
 import net.yiran.jeitetra.gui.detail.TetraDetails;
+import net.yiran.jeitetra.util.Drawables;
 import net.yiran.jeitetra.util.ModuleData;
 import se.mickelus.tetra.module.ItemModule;
 import se.mickelus.tetra.module.ItemModuleMajor;
 
-import java.awt.*;
 import java.util.Arrays;
 
 public class ModuleRecipeCategory extends AbstractRecipeCategory<ModuleData> {
     public static RecipeType<ModuleData> recipeType = RecipeType.create("jeitetra", "module", ModuleData.class);
-    public Minecraft mc;
+    private final RenderCache<ModuleData, RenderLabel> titles = new RenderCache<>(recipe ->
+            RenderLabel.of(recipe.variantData().key, ItemModule.getName(recipe.itemModule().getUnlocalizedName(), recipe.variantData().key)));
 
     public ModuleRecipeCategory(IGuiHelper guiHelper) {
         super(recipeType, Component.translatable("jeitetra.module.title"),
                 guiHelper.createDrawableItemLike(ForgeRegistries.ITEMS.getValue(new ResourceLocation("tetra:earthpiercer"))), 175, 200);
-        mc = Minecraft.getInstance();
     }
 
     @Override
@@ -48,7 +49,7 @@ public class ModuleRecipeCategory extends AbstractRecipeCategory<ModuleData> {
         }
         if (data != null)
             iRecipeLayoutBuilder.addInvisibleIngredients(RecipeIngredientRole.INPUT)
-                    .addIngredient(MaterialDataIngredient.INSTANCE, MaterialDataHelper.INSTANCE.getMaterialData(moduleData.variantData().key));
+                    .addIngredient(MaterialDataIngredient.INSTANCE, data);
     }
 
     @Override
@@ -58,18 +59,11 @@ public class ModuleRecipeCategory extends AbstractRecipeCategory<ModuleData> {
 
     @Override
     public void draw(ModuleData recipe, IRecipeSlotsView recipeSlotsView, GuiGraphics guiGraphics, double mouseX, double mouseY) {
-        guiGraphics.blit(
-                new ResourceLocation("jeitetra", "textures/gui/background2.png"),
-                -8, -8, 0,
-                0, 0,
-                192, 220,
-                192, 220
-        );
-
+        Drawables.drawDetailBackground(guiGraphics);
         var glyphData = recipe.variantData().glyph;
-        var c = new Color(glyphData.tint);
+        int tint = glyphData.tint;
         var size = recipe.itemModule() instanceof ItemModuleMajor ? 16 : 8;
-        guiGraphics.setColor(c.getRed() / 255f, c.getGreen() / 255f, c.getBlue() / 255f, 1);
+        guiGraphics.setColor((tint >> 16 & 255) / 255f, (tint >> 8 & 255) / 255f, (tint & 255) / 255f, 1);
         guiGraphics.blit(
                 glyphData.textureLocation,
                 16 - size / 2, 12 - size / 2, 0,
@@ -77,17 +71,7 @@ public class ModuleRecipeCategory extends AbstractRecipeCategory<ModuleData> {
                 size, size, 256, 256
         );
         guiGraphics.setColor(1, 1, 1, 1);
-        var name = ItemModule.getName(recipe.itemModule().getUnlocalizedName(), recipe.variantData().key);
-        var color = (recipe.variantData().key.hashCode() & 0x00FFFFFF) | 0xCC000000;
-        var font = mc.font;
-        guiGraphics.pose().pushPose();
-
-        guiGraphics.pose().translate(-0.1 + (175 - font.getSplitter().stringWidth(name)) / 2, 2, 0);
-        guiGraphics.drawString(font, name, 0, 0, color, false);
-        guiGraphics.pose().translate(-0.4, -0.4, 0);
-        guiGraphics.drawString(font, name, 0, 0, -1, false);
-
-        guiGraphics.pose().popPose();
+        titles.get(recipe).drawTitle(guiGraphics, getWidth());
         super.draw(recipe, recipeSlotsView, guiGraphics, mouseX, mouseY);
     }
 

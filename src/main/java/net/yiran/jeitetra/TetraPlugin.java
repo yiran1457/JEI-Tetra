@@ -13,6 +13,7 @@ import net.minecraftforge.common.CreativeModeTabRegistry;
 import net.minecraftforge.fml.ModList;
 import net.minecraftforge.fml.loading.FMLEnvironment;
 import net.minecraftforge.registries.ForgeRegistries;
+import net.yiran.jeitetra.gui.RenderCache;
 import net.yiran.jeitetra.ingredient.ImprovementDataIngredient;
 import net.yiran.jeitetra.ingredient.ItemEffectIngredient;
 import net.yiran.jeitetra.ingredient.MaterialDataIngredient;
@@ -51,6 +52,7 @@ public class TetraPlugin implements IModPlugin {
     @Override
     public void onRuntimeUnavailable() {
         runtime = null;
+        RenderCache.invalidateAll();
     }
 
     public static <T> void showRecipes(RecipeIngredientRole role, IIngredientType<T> type, T ingredient) {
@@ -105,6 +107,7 @@ public class TetraPlugin implements IModPlugin {
 
     @Override
     public void registerIngredients(IModIngredientRegistration registration) {
+        RenderCache.invalidateAll();
         ImprovementDataHelper.ClearCache();
         registration.register(ItemEffectIngredient.INSTANCE,
                 ShowAllEffects.get() ? getAllEffects() : List.of(),

@@ -13,9 +13,11 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FormattedText;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.registries.ForgeRegistries;
 import net.yiran.jeitetra.effect.ItemEffectLangManager;
+import net.yiran.jeitetra.gui.RenderCache;
 import net.yiran.jeitetra.ingredient.ItemEffectIngredient;
 import net.yiran.jeitetra.ingredient.renderer.ItemEffectRecipeIngredientRenderer;
 import net.yiran.jeitetra.util.Drawables;
@@ -31,6 +33,7 @@ import java.util.Objects;
 public class EffectRecipeCategory extends AbstractRecipeCategory<ItemEffect> {
     public static RecipeType<ItemEffect> recipeType = RecipeType.create("jeitetra", "effect", ItemEffect.class);
     public Minecraft mc;
+    private final RenderCache<ItemEffect, Description> descriptions = new RenderCache<>(this::prepareDescription);
 
     public EffectRecipeCategory(IGuiHelper guiHelper) {
         super(recipeType, Component.translatable("jeitetra.alleffect.title"),
@@ -63,26 +66,28 @@ public class EffectRecipeCategory extends AbstractRecipeCategory<ItemEffect> {
 
     @Override
     public void draw(ItemEffect recipe, IRecipeSlotsView recipeSlotsView, GuiGraphics guiGraphics, double mouseX, double mouseY) {
-        guiGraphics.blit(
-                new ResourceLocation("jeitetra", "textures/gui/background2.png"),
-                -8, -8, 0,
-                0, 0,
-                192, 220,
-                192, 220
-        );
-        var font = mc.font;
-
-        var effect = recipe.getKey();
-        var left = (this.getWidth() - font.width(effect)) / 2;
-        guiGraphics.drawString(font, "§7" + effect, left, 10, -1);
-
-        if (I18nWrapper.exists(ItemEffectLangManager.instance.getDescKey(recipe))) {
-            guiGraphics.drawWordWrap(font, FormattedText.of(I18nWrapper.getWithDefParam(ItemEffectLangManager.instance.getDescKey(recipe))), 6, 30, 175 - 12, -1);
-        } else {
-            guiGraphics.drawString(font, "§7Cann't find any description in :", 6, 30, -1, false);
-            guiGraphics.drawString(font, "§8jeitetra.effect." + effect + ".desc", 6, 40, -1, false);
-            guiGraphics.drawString(font, "§8tetra.stats." + effect + ".tooltip", 6, 50, -1, false);
-            guiGraphics.drawString(font, "§8tetra.stats." + effect + ".tooltip_short", 6, 60, -1, false);
+        Drawables.drawDetailBackground(guiGraphics);
+        var description = descriptions.get(recipe);
+        guiGraphics.drawString(mc.font, description.id, description.left, 10, -1);
+        for (int i = 0; i < description.lines.size(); i++) {
+            guiGraphics.drawString(mc.font, description.lines.get(i), 6, 30 + i * description.lineHeight, -1, false);
         }
     }
+
+    private Description prepareDescription(ItemEffect recipe) {
+        String effect = recipe.getKey();
+        int left = (getWidth() - mc.font.width(effect)) / 2;
+        String key = ItemEffectLangManager.instance.getDescKey(recipe);
+        if (I18nWrapper.exists(key)) {
+            var lines = mc.font.split(FormattedText.of(I18nWrapper.getWithDefParam(key)), getWidth() - 12);
+            return new Description("§7" + effect, left, lines, mc.font.lineHeight);
+        }
+        return new Description("§7" + effect, left, List.of(
+                Component.literal("§7Cann't find any description in :").getVisualOrderText(),
+                Component.literal("§8jeitetra.effect." + effect + ".desc").getVisualOrderText(),
+                Component.literal("§8tetra.stats." + effect + ".tooltip").getVisualOrderText(),
+                Component.literal("§8tetra.stats." + effect + ".tooltip_short").getVisualOrderText()), 10);
+    }
+
+    private record Description(String id, int left, List<FormattedCharSequence> lines, int lineHeight) {}
 }

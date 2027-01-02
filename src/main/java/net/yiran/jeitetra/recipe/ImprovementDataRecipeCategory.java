@@ -16,6 +16,7 @@ import net.yiran.jeitetra.ingredient.ImprovementDataIngredient;
 import net.yiran.jeitetra.ingredient.ItemEffectIngredient;
 import net.yiran.jeitetra.ingredient.renderer.ImprovementRecipeIngredientRenderer;
 import net.yiran.jeitetra.gui.detail.TetraDetails;
+import net.yiran.jeitetra.util.Drawables;
 import se.mickelus.tetra.module.data.ImprovementData;
 
 public class ImprovementDataRecipeCategory extends AbstractRecipeCategory<ImprovementData> {
@@ -49,24 +50,6 @@ public class ImprovementDataRecipeCategory extends AbstractRecipeCategory<Improv
 
     @Override
     public void draw(ImprovementData recipe, IRecipeSlotsView recipeSlotsView, GuiGraphics guiGraphics, double mouseX, double mouseY) {
-        guiGraphics.blit(
-                new ResourceLocation("jeitetra", "textures/gui/background2.png"),
-                -8, -8, 0,
-                0, 0,
-                192, 220,
-                192, 220
-        );
-        /*
-        var name = IModularItem.getImprovementName(recipe.key,recipe.level);
-        var color = (recipe.key.hashCode() & 0x00FFFFFF) | 0xCC000000;
-        var font = Minecraft.getInstance().font;
-        guiGraphics.pose().pushPose();
-
-        guiGraphics.pose().translate(-0.1 + (175 - font.getSplitter().stringWidth(name)) / 2, 2, 0);
-        guiGraphics.drawString(font, name, 0, 0, color, false);
-        guiGraphics.pose().translate(-0.4, -0.4, 0);
-        guiGraphics.drawString(font, name, 0, 0, -1, false);
-
-        guiGraphics.pose().popPose();*/
+        Drawables.drawDetailBackground(guiGraphics);
     }
 }

@@ -3,29 +3,31 @@ package net.yiran.jeitetra.recipe;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
 import mezz.jei.api.gui.builder.IRecipeSlotBuilder;
 import mezz.jei.api.gui.drawable.IDrawable;
-import mezz.jei.api.gui.ingredient.IRecipeSlotsView;
+import mezz.jei.api.gui.builder.ITooltipBuilder;
+import mezz.jei.api.gui.widgets.IRecipeExtrasBuilder;
+import mezz.jei.api.gui.widgets.IRecipeWidget;
 import mezz.jei.api.helpers.IGuiHelper;
 import mezz.jei.api.recipe.IFocusGroup;
 import mezz.jei.api.recipe.RecipeType;
 import mezz.jei.api.recipe.category.AbstractRecipeCategory;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.navigation.ScreenPosition;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.registries.ForgeRegistries;
+import net.yiran.jeitetra.gui.RenderCache;
 import net.yiran.jeitetra.util.Drawables;
-import net.yiran.jeitetra.util.I18nWrapper;
 import net.yiran.jeitetra.util.ItemUtil;
-import se.mickelus.mutil.gui.GuiElement;
-import se.mickelus.mutil.gui.GuiString;
 import se.mickelus.tetra.blocks.workbench.action.ConfigActionImpl;
 import se.mickelus.tetra.blocks.workbench.gui.ToolRequirementGui;
 import se.mickelus.tetra.properties.PropertyHelper;
 
+import java.util.List;
+
 @SuppressWarnings({"removal", "all"})
 public class ActionRecipeCategory extends AbstractRecipeCategory<ConfigActionImpl> {
     public static RecipeType<ConfigActionImpl> recipeType = RecipeType.create("jeitetra", "action", ConfigActionImpl.class);
-    public Minecraft mc;
 
     public ActionRecipeCategory(IGuiHelper guiHelper) {
         this(
@@ -38,7 +40,6 @@ public class ActionRecipeCategory extends AbstractRecipeCategory<ConfigActionImp
 
     protected ActionRecipeCategory(Component title, IDrawable icon, int width, int height) {
         super(recipeType, title, icon, width, height);
-        mc = Minecraft.getInstance();
     }
 
     @Override
@@ -50,26 +51,71 @@ public class ActionRecipeCategory extends AbstractRecipeCategory<ConfigActionImp
     }
 
     @Override
-    public void draw(ConfigActionImpl recipe, IRecipeSlotsView recipeSlotsView, GuiGraphics guiGraphics, double mouseX, double mouseY) {
-        var entry = recipe.requiredTools.levelMap.entrySet().stream().findFirst().get();
-        var toolAction = entry.getKey();
-        var level = entry.getValue();
-        var group = new GuiElement(0, 0, 150, 42);
-        var element = new ToolRequirementGui(40, 1, toolAction);
-        element.updateRequirement(level.intValue(), PropertyHelper.getPlayerToolLevel(mc.player, toolAction));
-        group.addChild(element);
-        var loot = new GuiString(1,20, I18nWrapper.get("jeitetra.action.loot.info"));
-        group.addChild(loot);
-        var text = new GuiString(1, 30, recipe.lootTable.toString());
-        group.addChild(text);
-        group.draw(guiGraphics, 0, 0,
-                mc.getWindow().getScreenWidth(), mc.getWindow().getScreenHeight(),
-                (int) mouseX, (int) mouseY,
-                1
-        );
-        group.updateFocusState(0, 0, (int) mouseX, (int) mouseY);
+    public void createRecipeExtras(IRecipeExtrasBuilder builder, ConfigActionImpl recipe, IFocusGroup focuses) {
+        builder.addWidget(new ActionHeader(recipe));
+    }
 
-        if (element.getTooltipLines() != null)
-            guiGraphics.renderComponentTooltip(mc.font, element.getTooltipLines(), (int) mouseX, (int) mouseY);
+    private static final class ActionHeader implements IRecipeWidget {
+        private static final ScreenPosition ORIGIN = new ScreenPosition(0, 0);
+        private static final Component LOOT_LABEL = Component.translatable("jeitetra.action.loot.info");
+        private final Minecraft mc = Minecraft.getInstance();
+        private final String lootTable;
+        private final ToolRequirementGui tool;
+        private final int required;
+        private int available = Integer.MIN_VALUE;
+        private int generation;
+        private List<Component> tooltip;
+
+        ActionHeader(ConfigActionImpl recipe) {
+            lootTable = recipe.lootTable.toString();
+            if (recipe.requiredTools == null || recipe.requiredTools.levelMap.isEmpty()) {
+                tool = null;
+                required = 0;
+                return;
+            }
+            var entry = recipe.requiredTools.levelMap.entrySet().iterator().next();
+            tool = new ToolRequirementGui(40, 1, entry.getKey());
+            required = entry.getValue().intValue();
+            tick();
+        }
+
+        @Override
+        public ScreenPosition getPosition() {
+            return ORIGIN;
+        }
+
+        @Override
+        public void tick() {
+            if (tool == null) return;
+            int level = mc.player == null ? 0 : PropertyHelper.getPlayerToolLevel(mc.player, tool.getToolAction());
+            // Tetra rebuilds the icon even when updateRequirement receives the same levels.
+            if (level != available || generation != RenderCache.generation()) {
+                available = level;
+                generation = RenderCache.generation();
+                tool.updateRequirement(required, available);
+                tooltip = null;
+            }
+        }
+
+        @Override
+        public void drawWidget(GuiGraphics graphics, double mouseX, double mouseY) {
+            if (tool != null && tool.isVisible()) {
+                tool.draw(graphics, 0, 0, mc.getWindow().getScreenWidth(), mc.getWindow().getScreenHeight(),
+                        (int) mouseX, (int) mouseY, 1);
+            }
+            graphics.drawString(mc.font, LOOT_LABEL, 1, 20, -1);
+            graphics.drawString(mc.font, lootTable, 1, 30, -1);
+        }
+
+        @Override
+        public void getTooltip(ITooltipBuilder builder, double mouseX, double mouseY) {
+            if (tool == null || !tool.isVisible() || mouseX < tool.getX() || mouseX >= tool.getX() + tool.getWidth()
+                    || mouseY < tool.getY() || mouseY >= tool.getY() + tool.getHeight()) return;
+            if (tooltip == null) {
+                tool.updateFocusState(0, 0, (int) mouseX, (int) mouseY);
+                tooltip = tool.getTooltipLines();
+            }
+            if (tooltip != null) builder.addAll(tooltip);
+        }
     }
 }

@@ -28,7 +28,6 @@ import mezz.jei.api.gui.builder.IRecipeSlotBuilder;
 import mezz.jei.api.gui.builder.ITooltipBuilder;
 import mezz.jei.api.gui.drawable.IDrawable;
 import mezz.jei.api.gui.ingredient.IRecipeSlotDrawable;
-import mezz.jei.api.gui.ingredient.IRecipeSlotsView;
 import mezz.jei.api.gui.inputs.IJeiInputHandler;
 import mezz.jei.api.gui.inputs.IJeiUserInput;
 import mezz.jei.api.gui.inputs.RecipeSlotUnderMouse;
@@ -56,18 +55,11 @@ import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.Level;
 import net.minecraftforge.registries.ForgeRegistries;
-import net.yiran.jeitetra.util.Drawables;
-import net.yiran.jeitetra.util.I18nWrapper;
-import net.yiran.jeitetra.util.ItemUtil;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import oshi.util.tuples.Pair;
 import oshi.util.tuples.Triplet;
-import se.mickelus.mutil.gui.GuiElement;
-import se.mickelus.mutil.gui.GuiString;
 import se.mickelus.tetra.blocks.workbench.action.ConfigActionImpl;
-import se.mickelus.tetra.blocks.workbench.gui.ToolRequirementGui;
-import se.mickelus.tetra.properties.PropertyHelper;
 
 import java.util.*;
 import java.util.function.BiFunction;
@@ -99,7 +91,6 @@ public class AliActionRecipeCategory extends ActionRecipeCategory {
     private static final Map<ResourceLocation, GameplayLootType> LOOT_DATA = Collections.synchronizedMap(new HashMap<>());
     private static final Map<ConfigActionImpl, AliLootRenderState> RENDER_STATES = Collections.synchronizedMap(new IdentityHashMap<>());
 
-    private final Minecraft mc;
     private final IGuiHelper guiHelper;
 
     public AliActionRecipeCategory(IGuiHelper guiHelper) {
@@ -110,7 +101,6 @@ public class AliActionRecipeCategory extends ActionRecipeCategory {
                 HEIGHT
         );
         this.guiHelper = guiHelper;
-        mc = Minecraft.getInstance();
     }
 
     public static void updateLootData(byte[] fullCompressedData) {
@@ -135,17 +125,13 @@ public class AliActionRecipeCategory extends ActionRecipeCategory {
 
     @Override
     public void setRecipe(IRecipeLayoutBuilder builder, ConfigActionImpl configAction, IFocusGroup iFocusGroup) {
-        IRecipeSlotBuilder inputSlotBuilder = builder.addInputSlot(66, 1).setBackground(Drawables.SLOT, 0, 0);
-        var items = ItemUtil.getItemsFromItemPredicate(configAction.requirement);
-        if (items != null && !items.isEmpty()) {
-            inputSlotBuilder.addItemStacks(items);
-        }
-
+        super.setRecipe(builder, configAction, iFocusGroup);
         createAliLootSlots(builder, configAction);
     }
 
     @Override
     public void createRecipeExtras(IRecipeExtrasBuilder builder, ConfigActionImpl recipe, IFocusGroup focuses) {
+        super.createRecipeExtras(builder, recipe, focuses);
         AliLootRenderState state = RENDER_STATES.get(recipe);
 
         if (state == null) {
@@ -175,30 +161,6 @@ public class AliActionRecipeCategory extends ActionRecipeCategory {
 
         builder.addSlottedWidget(shiftedScrollWidget, slotDrawables);
         builder.addInputHandler(shiftedScrollWidget);
-    }
-
-    @Override
-    public void draw(ConfigActionImpl recipe, IRecipeSlotsView recipeSlotsView, GuiGraphics guiGraphics, double mouseX, double mouseY) {
-        var entry = recipe.requiredTools.levelMap.entrySet().stream().findFirst().get();
-        var toolAction = entry.getKey();
-        var level = entry.getValue();
-        var group = new GuiElement(0, 0, 150, ACTION_HEIGHT);
-        var element = new ToolRequirementGui(LOOT_TOP, 1, toolAction);
-        element.updateRequirement(level.intValue(), PropertyHelper.getPlayerToolLevel(mc.player, toolAction));
-        group.addChild(element);
-        var loot = new GuiString(1, 20, I18nWrapper.get("jeitetra.action.loot.info"));
-        group.addChild(loot);
-        var text = new GuiString(1, 30, recipe.lootTable.toString());
-        group.addChild(text);
-        group.draw(guiGraphics, 0, 0,
-                mc.getWindow().getScreenWidth(), mc.getWindow().getScreenHeight(),
-                (int) mouseX, (int) mouseY,
-                1
-        );
-        group.updateFocusState(0, 0, (int) mouseX, (int) mouseY);
-
-        if (element.getTooltipLines() != null)
-            guiGraphics.renderComponentTooltip(mc.font, element.getTooltipLines(), (int) mouseX, (int) mouseY);
     }
 
     private void createAliLootSlots(IRecipeLayoutBuilder builder, ConfigActionImpl configAction) {

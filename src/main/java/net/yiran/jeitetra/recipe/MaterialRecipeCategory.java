@@ -64,13 +64,6 @@ public class MaterialRecipeCategory extends AbstractRecipeCategory<MaterialData>
 
     @Override
     public void draw(MaterialData recipe, IRecipeSlotsView recipeSlotsView, GuiGraphics guiGraphics, double mouseX, double mouseY) {
-        guiGraphics.blit(
-                new ResourceLocation("jeitetra", "textures/gui/background2.png"),
-                -8, -8, 0,
-                0, 0,
-                192, 220,
-                192, 220
-        );
-
+        Drawables.drawDetailBackground(guiGraphics);
     }
 }

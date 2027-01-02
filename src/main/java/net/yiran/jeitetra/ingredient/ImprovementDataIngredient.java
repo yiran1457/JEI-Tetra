@@ -8,6 +8,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.TooltipFlag;
+import net.yiran.jeitetra.gui.RenderCache;
 import net.yiran.jeitetra.util.helper.ImprovementDataHelper;
 import org.jetbrains.annotations.Nullable;
 import se.mickelus.tetra.items.modular.IModularItem;
@@ -18,6 +19,12 @@ import java.util.List;
 @SuppressWarnings({"all", "removal"})
 public class ImprovementDataIngredient implements BasicIngredient<ImprovementData> {
     public static ImprovementDataIngredient INSTANCE = new ImprovementDataIngredient();
+    private record Caption(String level, String name) {}
+    private final RenderCache<ImprovementData, Caption> captions = new RenderCache<>(data -> {
+        var font = Minecraft.getInstance().font;
+        return new Caption(Integer.toString(data.level),
+                font.getSplitter().formattedHeadByWidth(getDisplayName(data), 36, Style.EMPTY));
+    });
 
     @Override
     public String getDisplayName(ImprovementData improvementData) {
@@ -58,50 +65,17 @@ public class ImprovementDataIngredient implements BasicIngredient<ImprovementDat
             );
             guiGraphics.setColor(1, 1, 1, 1);
             RenderSystem.disableBlend();
-        }/*
-        DataManager.instance.schematicData.getData().values()
-                .stream()
-                .filter(schematicDefinition -> {
-                    if (schematicDefinition.outcomes == null)
-                        return false;
-                    return Arrays.stream(schematicDefinition.outcomes)
-                            .map(outcomeDefinition -> outcomeDefinition.improvements)
-                            .anyMatch(stringIntegerMap -> {
-                                if (stringIntegerMap.containsKey(improvementData.key))
-                                    return stringIntegerMap.get(improvementData.key) == improvementData.level;
-                                return false;
-                            });
-                })
-                .findFirst()
-                .ifPresent(schematicDefinition -> {
-                    RenderSystem.enableBlend();
-                    guiGraphics.setColor(1,1,1,0.6f);
-                    guiGraphics.blit(
-                            schematicDefinition.glyph.textureLocation, 0, 0,
-                            schematicDefinition.glyph.textureX,
-                            schematicDefinition.glyph.textureY, 16, 16
-
-                    );
-                    guiGraphics.setColor(1,1,1,1);
-                    RenderSystem.disableBlend();
-                });*/
-
-
+        }
+        var caption = captions.get(improvementData);
+        var font = Minecraft.getInstance().font;
         var pose = guiGraphics.pose();
         pose.pushPose();
         pose.scale(0.7f, 0.7f, 1);
         if (improvementData.level > 0)
-            guiGraphics.drawString(
-                    Minecraft.getInstance().font, String.valueOf(improvementData.level), 2, 2, 0xffaaaaaa
-            );
+            guiGraphics.drawString(font, caption.level, 2, 2, 0xffaaaaaa);
         pose.scale(0.45f / 0.7f, 0.45f / 0.7f, 1);
         pose.translate(0, 22, 256);
-        guiGraphics.drawString(
-                Minecraft.getInstance().font,
-                Minecraft.getInstance().font.getSplitter().formattedHeadByWidth(IModularItem.getImprovementName(improvementData.key, improvementData.level), 9 * 4, Style.EMPTY),
-                0, 0,
-                -1, false
-        );
+        guiGraphics.drawString(font, caption.name, 0, 0, -1, false);
         pose.popPose();
 
     }

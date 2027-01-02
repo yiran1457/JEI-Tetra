@@ -2,6 +2,7 @@ package net.yiran.jeitetra.effect;
 
 import net.minecraft.util.Unit;
 import net.minecraftforge.client.event.RegisterClientReloadListenersEvent;
+import net.yiran.jeitetra.gui.RenderCache;
 import net.yiran.jeitetra.util.I18nWrapper;
 import se.mickelus.tetra.effect.ItemEffect;
 
@@ -28,10 +29,16 @@ public class ItemEffectLangManager {
     public void clearCache() {
         nameMap.clear();
         descMap.clear();
+        RenderCache.invalidateAll();
     }
 
     public String getName(ItemEffect itemEffect) {
         return I18nWrapper.get(getNameKey(itemEffect));
+    }
+
+    public String getNameOrId(ItemEffect effect) {
+        String key = getNameKey(effect);
+        return I18nWrapper.exists(key) ? I18nWrapper.get(key) : effect.getKey();
     }
 
     public String getNameKey(ItemEffect effect) {

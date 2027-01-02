@@ -110,7 +110,7 @@ public final class TetraDetails {
         heading(key);
         var lang = ItemEffectLangManager.instance;
         for (var effect : effects.getValues()) {
-            String name = I18nWrapper.exists(lang.getNameKey(effect)) ? lang.getName(effect) : effect.getKey();
+            String name = lang.getNameOrId(effect);
             String value = "[ " + (float) effects.getLevel(effect) + " , " + effects.getEfficiency(effect) + " ]";
             var row = entry(name, value).jei(ItemEffectIngredient.INSTANCE, effect);
             String descKey = lang.getDescKey(effect);
