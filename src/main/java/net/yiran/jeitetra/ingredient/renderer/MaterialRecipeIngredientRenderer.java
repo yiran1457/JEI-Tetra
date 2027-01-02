@@ -6,6 +6,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.TooltipFlag;
 import net.yiran.jeitetra.gui.RenderCache;
 import net.yiran.jeitetra.gui.RenderLabel;
+import net.yiran.jeitetra.ingredient.MaterialDataIngredient;
 import net.yiran.jeitetra.material.MaterialDataHelper;
 import se.mickelus.tetra.module.data.MaterialData;
 
@@ -34,9 +35,6 @@ public class MaterialRecipeIngredientRenderer implements IIngredientRenderer<Mat
     @Override
     @SuppressWarnings("removal")
     public List<Component> getTooltip(MaterialData materialData, TooltipFlag tooltipFlag) {
-        return List.of(
-                Component.translatable(MaterialDataHelper.INSTANCE.getMaterialKey(materialData)),
-                Component.translatable(MaterialDataHelper.INSTANCE.getMaterialCategoryKey(materialData))
-        );
+        return MaterialDataIngredient.INSTANCE.getTooltip(materialData, tooltipFlag);
     }
 }

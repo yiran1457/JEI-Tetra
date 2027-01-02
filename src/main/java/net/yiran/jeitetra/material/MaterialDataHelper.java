@@ -1,7 +1,7 @@
 package net.yiran.jeitetra.material;
 
 import net.yiran.jeitetra.util.I18nWrapper;
-import se.mickelus.tetra.data.DataManager;
+import net.yiran.jeitetra.data.TetraDataIndex;
 import se.mickelus.tetra.module.data.MaterialData;
 
 public class MaterialDataHelper {
@@ -20,12 +20,6 @@ public class MaterialDataHelper {
     }
 
     public MaterialData getMaterialData(String materialKey) {
-        return DataManager.instance.materialData
-                .getData()
-                .values()
-                .stream()
-                .filter(materialData -> materialKey.endsWith("/" + materialData.key))
-                .findAny()
-                .orElse(null);
+        return TetraDataIndex.get().materialForVariant(materialKey);
     }
 }

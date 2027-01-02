@@ -2,7 +2,7 @@ package net.yiran.jeitetra.recipemanager;
 
 import mezz.jei.api.ingredients.ITypedIngredient;
 import mezz.jei.api.recipe.advanced.ISimpleRecipeManagerPlugin;
-import se.mickelus.tetra.data.DataManager;
+import net.yiran.jeitetra.data.TetraDataIndex;
 import se.mickelus.tetra.items.modular.IModularItem;
 import se.mickelus.tetra.module.data.ImprovementData;
 
@@ -37,6 +37,6 @@ public class ImprovementSimpleRecipeManagerPlugin implements ISimpleRecipeManage
 
     @Override
     public List<ImprovementData> getAllRecipes() {
-        return DataManager.instance.improvementData.getData().values().stream().flatMap(Arrays::stream).toList();
+        return TetraDataIndex.get().improvements();
     }
 }

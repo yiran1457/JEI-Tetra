@@ -7,6 +7,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.TooltipFlag;
 import net.yiran.jeitetra.effect.ItemEffectLangManager;
+import net.yiran.jeitetra.effect.ItemEffectLangHelper;
 import net.yiran.jeitetra.gui.RenderCache;
 import net.yiran.jeitetra.gui.RenderLabel;
 import org.jetbrains.annotations.Nullable;
@@ -14,14 +15,14 @@ import se.mickelus.tetra.effect.ItemEffect;
 import se.mickelus.tetra.gui.GuiTextures;
 
 import java.util.List;
-import java.util.Locale;
-import java.util.regex.Pattern;
 
 @SuppressWarnings({"all", "removal"})
 public class ItemEffectIngredient implements BasicIngredient<ItemEffect> {
     public static ItemEffectIngredient INSTANCE = new ItemEffectIngredient();
-    private static final Pattern WORD_BOUNDARY = Pattern.compile("([a-z])([A-Z])");
     private final RenderCache<ItemEffect, Icon> icons = new RenderCache<>(this::prepareIcon);
+    private final RenderCache<ItemEffect, List<Component>> tooltips = new RenderCache<>(effect -> List.of(
+            Component.translatable(ItemEffectLangManager.instance.getNameKey(effect)),
+            Component.literal(effect.getKey())));
 
     @Override
     public String getDisplayName(ItemEffect itemEffect) {
@@ -35,7 +36,7 @@ public class ItemEffectIngredient implements BasicIngredient<ItemEffect> {
 
     @Override
     public ResourceLocation getResourceLocation(ItemEffect itemEffect) {
-        String name = resourceName(itemEffect.getKey());
+        String name = ItemEffectLangHelper.resourceName(itemEffect.getKey());
         if (name.contains(":")) {
             return new ResourceLocation(name);
         }
@@ -65,12 +66,8 @@ public class ItemEffectIngredient implements BasicIngredient<ItemEffect> {
         icon.initial.drawInitial(guiGraphics, GuiTextures.workbench);
     }
 
-    private static String resourceName(String key) {
-        return WORD_BOUNDARY.matcher(key).replaceAll("$1_$2").toLowerCase(Locale.ROOT);
-    }
-
     private Icon prepareIcon(ItemEffect effect) {
-        var texture = getResourceLocation(resourceName(effect.getKey()));
+        var texture = getResourceLocation(ItemEffectLangHelper.resourceName(effect.getKey()));
         if (Minecraft.getInstance().getResourceManager().getResource(texture).isPresent()) {
             return new Icon(texture, null);
         }
@@ -89,11 +86,7 @@ public class ItemEffectIngredient implements BasicIngredient<ItemEffect> {
 
     @Override
     public List<Component> getTooltip(ItemEffect itemEffect, TooltipFlag tooltipFlag) {
-        var effect = itemEffect.getKey();
-        return List.of(
-                Component.translatable(ItemEffectLangManager.instance.getNameKey(itemEffect)),
-                Component.literal(effect)
-        );
+        return tooltips.get(itemEffect);
     }
 
     @Override

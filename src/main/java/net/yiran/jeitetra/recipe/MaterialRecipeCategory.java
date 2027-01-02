@@ -23,7 +23,6 @@ import net.yiran.jeitetra.gui.detail.TetraDetails;
 import net.yiran.jeitetra.util.ItemUtil;
 import se.mickelus.tetra.module.data.MaterialData;
 
-import javax.annotation.Nullable;
 import java.util.List;
 
 @SuppressWarnings({"removal", "all"})
@@ -46,20 +45,23 @@ public class MaterialRecipeCategory extends AbstractRecipeCategory<MaterialData>
 
     @Override
     public void setRecipe(IRecipeLayoutBuilder iRecipeLayoutBuilder, MaterialData materialData, IFocusGroup iFocusGroup) {
-        var effects = materialData.effects.getValues();
-        if (!effects.isEmpty())
-            iRecipeLayoutBuilder.addInvisibleIngredients(RecipeIngredientRole.OUTPUT).addIngredients(ItemEffectIngredient.INSTANCE, effects.stream().toList());
+        if (materialData.effects != null) {
+            var effects = materialData.effects.getValues();
+            if (!effects.isEmpty()) {
+                iRecipeLayoutBuilder.addInvisibleIngredients(RecipeIngredientRole.OUTPUT)
+                        .addIngredients(ItemEffectIngredient.INSTANCE, List.copyOf(effects));
+            }
+        }
         iRecipeLayoutBuilder.addSlot(RecipeIngredientRole.INPUT, (175 - 55) / 2, 1)
                 .setCustomRenderer(MaterialDataIngredient.INSTANCE, MaterialRecipeIngredientRenderer.INSTANCE)
                 .addIngredient(MaterialDataIngredient.INSTANCE, materialData);
         var items = getItems(materialData);
-        if (items == null || items.isEmpty()) return;
+        if (items.isEmpty()) return;
         iRecipeLayoutBuilder.addSlot(RecipeIngredientRole.INPUT, 5, 1).setBackground(Drawables.SLOT, 0, 0).addIngredients(VanillaTypes.ITEM_STACK, items);
     }
 
-    @Nullable
     public static List<ItemStack> getItems(MaterialData data) {
-        return ItemUtil.getItemsFromItemPredicate(data.material.getPredicate());
+        return ItemUtil.getMaterialItems(data);
     }
 
     @Override

@@ -7,6 +7,7 @@ import net.minecraft.world.item.TooltipFlag;
 import net.yiran.jeitetra.effect.ItemEffectLangManager;
 import net.yiran.jeitetra.gui.RenderCache;
 import net.yiran.jeitetra.gui.RenderLabel;
+import net.yiran.jeitetra.ingredient.ItemEffectIngredient;
 import se.mickelus.tetra.effect.ItemEffect;
 
 import java.util.List;
@@ -34,10 +35,6 @@ public class ItemEffectRecipeIngredientRenderer implements IIngredientRenderer<I
     @Override
     @SuppressWarnings("removal")
     public List<Component> getTooltip(ItemEffect itemEffect, TooltipFlag tooltipFlag) {
-        var effect = itemEffect.getKey();
-        return List.of(
-                Component.translatable(ItemEffectLangManager.instance.getName(itemEffect)),
-                Component.literal(effect)
-        );
+        return ItemEffectIngredient.INSTANCE.getTooltip(itemEffect, tooltipFlag);
     }
 }

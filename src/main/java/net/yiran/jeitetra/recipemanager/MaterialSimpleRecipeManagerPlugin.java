@@ -2,7 +2,7 @@ package net.yiran.jeitetra.recipemanager;
 
 import mezz.jei.api.ingredients.ITypedIngredient;
 import mezz.jei.api.recipe.advanced.ISimpleRecipeManagerPlugin;
-import se.mickelus.tetra.data.DataManager;
+import net.yiran.jeitetra.data.TetraDataIndex;
 import se.mickelus.tetra.items.modular.IModularItem;
 import se.mickelus.tetra.module.data.MaterialData;
 
@@ -31,12 +31,7 @@ public class MaterialSimpleRecipeManagerPlugin implements ISimpleRecipeManagerPl
                 .map(module -> module.getVariantData(item).key)
                 .toList();
 
-        return getAllRecipes()
-                .stream()
-                .filter(materialData ->
-                        keys.stream().anyMatch(s -> s.endsWith("/" + materialData.key))
-                )
-                .toList();
+        return TetraDataIndex.get().materialsForVariants(keys);
     }
 
     @Override
@@ -46,6 +41,6 @@ public class MaterialSimpleRecipeManagerPlugin implements ISimpleRecipeManagerPl
 
     @Override
     public List<MaterialData> getAllRecipes() {
-        return DataManager.instance.materialData.getData().values().stream().toList();
+        return TetraDataIndex.get().materials();
     }
 }

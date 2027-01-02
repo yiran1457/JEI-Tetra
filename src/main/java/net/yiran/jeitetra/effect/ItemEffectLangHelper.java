@@ -5,8 +5,16 @@ import se.mickelus.tetra.effect.ItemEffect;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.Locale;
+import java.util.regex.Pattern;
 
 public class ItemEffectLangHelper {
+    private static final Pattern WORD_BOUNDARY = Pattern.compile("([a-z])([A-Z])");
+
+    public static String resourceName(String key) {
+        return WORD_BOUNDARY.matcher(key).replaceAll("$1_$2").toLowerCase(Locale.ROOT);
+    }
+
     public static List<String> prefixs = Arrays.asList(
             "tetra.stats.",
             "tetra.stats.toolbelt.",
@@ -21,7 +29,7 @@ public class ItemEffectLangHelper {
 
     public static String getDisplayKey(ItemEffect itemEffect) {
         var effect = itemEffect.getKey();
-        var effect3 = effect.replaceAll("([a-z])([A-Z])", "$1_$2").toLowerCase();
+        var effect3 = resourceName(effect);
         for (var prefix : prefixs) {
             if (I18nWrapper.exists(prefix + effect)) {
                 return prefix + effect;
@@ -35,10 +43,9 @@ public class ItemEffectLangHelper {
 
     public static String getDescKey(ItemEffect itemEffect) {
         var effect = itemEffect.getKey();
-        var effect3 = effect.replaceAll("([a-z])([A-Z])", "$1_$2").toLowerCase();
-        if (I18nWrapper.exists("jeitetra.effect." + effect + ".desc")) {
-            return "jeitetra.effect." + effect + ".desc";
-        }
+        String ownKey = "jeitetra.effect." + effect + ".desc";
+        if (I18nWrapper.exists(ownKey)) return ownKey;
+        var effect3 = resourceName(effect);
         for (var prefix : prefixs) {
             for (var suffix : suffixs) {
                 if (I18nWrapper.exists(prefix + effect + suffix)) {
@@ -49,6 +56,6 @@ public class ItemEffectLangHelper {
                 }
             }
         }
-        return "jeitetra.effect." + effect + ".desc";
+        return ownKey;
     }
 }

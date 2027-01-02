@@ -43,7 +43,7 @@ public class ReplacementRecipeCategory extends AbstractRecipeCategory<Replacemen
         outputSlotBuilder.addItemStack(replacementDefinition.itemStack);
 
         var items = ItemUtil.getItemsFromItemPredicate(replacementDefinition.predicate);
-        if (items == null || items.isEmpty()) return;
+        if (items.isEmpty()) return;
         inputSlotBuilder.addItemStacks(items);
     }
 

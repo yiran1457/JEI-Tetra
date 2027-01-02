@@ -19,6 +19,9 @@ public class MaterialDataIngredient implements BasicIngredient<MaterialData> {
     private static final ResourceLocation MATERIAL = new ResourceLocation("tetra", "material");
     private final RenderCache<MaterialData, RenderLabel> initials = new RenderCache<>(data ->
             RenderLabel.initial(data.key, getDisplayName(data)));
+    private final RenderCache<MaterialData, List<Component>> tooltips = new RenderCache<>(data -> List.of(
+            Component.translatable(MaterialDataHelper.INSTANCE.getMaterialKey(data)),
+            Component.translatable(MaterialDataHelper.INSTANCE.getMaterialCategoryKey(data))));
 
     @Override
     public String getDisplayName(MaterialData materialData) {
@@ -55,10 +58,7 @@ public class MaterialDataIngredient implements BasicIngredient<MaterialData> {
 
     @Override
     public List<Component> getTooltip(MaterialData materialData, TooltipFlag tooltipFlag) {
-        return List.of(
-                Component.translatable(MaterialDataHelper.INSTANCE.getMaterialKey(materialData)),
-                Component.translatable(MaterialDataHelper.INSTANCE.getMaterialCategoryKey(materialData))
-        );
+        return tooltips.get(materialData);
     }
 
     @Override

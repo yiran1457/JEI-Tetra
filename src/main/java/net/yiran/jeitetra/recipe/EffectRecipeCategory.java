@@ -23,11 +23,11 @@ import net.yiran.jeitetra.ingredient.renderer.ItemEffectRecipeIngredientRenderer
 import net.yiran.jeitetra.util.Drawables;
 import net.yiran.jeitetra.util.I18nWrapper;
 import net.yiran.jeitetra.util.ItemUtil;
-import se.mickelus.tetra.data.DataManager;
+import net.yiran.jeitetra.data.TetraDataIndex;
 import se.mickelus.tetra.effect.ItemEffect;
 
 import java.util.List;
-import java.util.Objects;
+import java.util.ArrayList;
 
 @SuppressWarnings({"removal", "all"})
 public class EffectRecipeCategory extends AbstractRecipeCategory<ItemEffect> {
@@ -47,21 +47,16 @@ public class EffectRecipeCategory extends AbstractRecipeCategory<ItemEffect> {
                 .setCustomRenderer(ItemEffectIngredient.INSTANCE, ItemEffectRecipeIngredientRenderer.INSTANCE)
                 .addIngredient(ItemEffectIngredient.INSTANCE, itemEffect);
         var items = getItems(itemEffect);
-        if (items == null || items.isEmpty()) return;
+        if (items.isEmpty()) return;
         iRecipeLayoutBuilder.addSlot(RecipeIngredientRole.INPUT, 5, 1).setBackground(Drawables.SLOT, 0, 0).addIngredients(VanillaTypes.ITEM_STACK, items);
     }
 
     public static List<ItemStack> getItems(ItemEffect itemEffect) {
-        return DataManager.instance.materialData
-                .getData()
-                .values()
-                .stream()
-                .filter(materialData -> materialData.effects.contains(itemEffect))
-                .map(materialData -> materialData.material.getPredicate())
-                .filter(Objects::nonNull)
-                .map(ItemUtil::getItemsFromItemPredicate)
-                .flatMap(List::stream)
-                .toList();
+        var materials = TetraDataIndex.get().materialsForEffect(itemEffect);
+        if (materials.isEmpty()) return List.of();
+        var stacks = new ArrayList<ItemStack>();
+        for (var material : materials) stacks.addAll(ItemUtil.getMaterialItems(material));
+        return stacks;
     }
 
     @Override

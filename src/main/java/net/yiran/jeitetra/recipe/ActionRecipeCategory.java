@@ -15,6 +15,9 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.navigation.ScreenPosition;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.entity.player.Player;
+import net.minecraftforge.common.ToolAction;
 import net.minecraftforge.registries.ForgeRegistries;
 import net.yiran.jeitetra.gui.RenderCache;
 import net.yiran.jeitetra.util.Drawables;
@@ -23,11 +26,15 @@ import se.mickelus.tetra.blocks.workbench.action.ConfigActionImpl;
 import se.mickelus.tetra.blocks.workbench.gui.ToolRequirementGui;
 import se.mickelus.tetra.properties.PropertyHelper;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 @SuppressWarnings({"removal", "all"})
 public class ActionRecipeCategory extends AbstractRecipeCategory<ConfigActionImpl> {
     public static RecipeType<ConfigActionImpl> recipeType = RecipeType.create("jeitetra", "action", ConfigActionImpl.class);
+    // Entity equality uses the numeric id, which can be reused after respawn.
+    private final RenderCache<Inventory, ToolLevels> toolLevels = new RenderCache<>(inventory -> new ToolLevels());
 
     public ActionRecipeCategory(IGuiHelper guiHelper) {
         this(
@@ -46,7 +53,7 @@ public class ActionRecipeCategory extends AbstractRecipeCategory<ConfigActionImp
     public void setRecipe(IRecipeLayoutBuilder builder, ConfigActionImpl configAction, IFocusGroup iFocusGroup) {
         IRecipeSlotBuilder inputSlotBuilder = builder.addInputSlot(66, 1).setBackground(Drawables.SLOT,0,0);//.setStandardSlotBackground();
         var items = ItemUtil.getItemsFromItemPredicate(configAction.requirement);
-        if (items == null || items.isEmpty()) return;
+        if (items.isEmpty()) return;
         inputSlotBuilder.addItemStacks(items);
     }
 
@@ -55,7 +62,28 @@ public class ActionRecipeCategory extends AbstractRecipeCategory<ConfigActionImp
         builder.addWidget(new ActionHeader(recipe));
     }
 
-    private static final class ActionHeader implements IRecipeWidget {
+    private static final class ToolLevels {
+        private final Map<ToolAction, Integer> levels = new HashMap<>();
+        private int tick;
+        private int inventoryChanges;
+
+        int get(Player player, ToolAction action) {
+            int changes = player.getInventory().getTimesChanged();
+            if (tick != player.tickCount || inventoryChanges != changes) {
+                tick = player.tickCount;
+                inventoryChanges = changes;
+                levels.clear();
+            }
+            Integer level = levels.get(action);
+            if (level == null) {
+                level = PropertyHelper.getPlayerToolLevel(player, action);
+                levels.put(action, level);
+            }
+            return level;
+        }
+    }
+
+    private final class ActionHeader implements IRecipeWidget {
         private static final ScreenPosition ORIGIN = new ScreenPosition(0, 0);
         private static final Component LOOT_LABEL = Component.translatable("jeitetra.action.loot.info");
         private final Minecraft mc = Minecraft.getInstance();
@@ -87,7 +115,8 @@ public class ActionRecipeCategory extends AbstractRecipeCategory<ConfigActionImp
         @Override
         public void tick() {
             if (tool == null) return;
-            int level = mc.player == null ? 0 : PropertyHelper.getPlayerToolLevel(mc.player, tool.getToolAction());
+            var player = mc.player;
+            int level = player == null ? 0 : toolLevels.get(player.getInventory()).get(player, tool.getToolAction());
             // Tetra rebuilds the icon even when updateRequirement receives the same levels.
             if (level != available || generation != RenderCache.generation()) {
                 available = level;

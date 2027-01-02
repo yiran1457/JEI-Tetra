@@ -26,7 +26,7 @@ import net.yiran.jeitetra.recipemanager.MaterialSimpleRecipeManagerPlugin;
 import net.yiran.jeitetra.recipemanager.ModuleSimpleRecipeManagerPlugin;
 import net.yiran.jeitetra.util.ItemUtil;
 import net.yiran.jeitetra.util.ModuleData;
-import net.yiran.jeitetra.util.helper.ImprovementDataHelper;
+import net.yiran.jeitetra.data.TetraDataIndex;
 import se.mickelus.mutil.data.DataStore;
 import se.mickelus.tetra.ClientScheduler;
 import se.mickelus.tetra.ServerScheduler;
@@ -52,6 +52,7 @@ public class TetraPlugin implements IModPlugin {
     @Override
     public void onRuntimeUnavailable() {
         runtime = null;
+        TetraDataIndex.invalidate();
         RenderCache.invalidateAll();
     }
 
@@ -95,10 +96,10 @@ public class TetraPlugin implements IModPlugin {
                 .toList();
 
         registration.addAliases(VanillaTypes.ITEM_STACK, list, "scroll");
-        DataManager.instance.materialData.getData().values()
+        TetraDataIndex.get().materials()
                 .forEach(materialData -> {
-                    var items = ItemUtil.getItemsFromItemPredicate(materialData.material.getPredicate());
-                    if (items != null) {
+                    var items = ItemUtil.getMaterialItems(materialData);
+                    if (!items.isEmpty()) {
                         registration.addAliases(VanillaTypes.ITEM_STACK, items, materialData.category);
                         registration.addAliases(VanillaTypes.ITEM_STACK, items, "material");
                     }
@@ -108,15 +109,15 @@ public class TetraPlugin implements IModPlugin {
     @Override
     public void registerIngredients(IModIngredientRegistration registration) {
         RenderCache.invalidateAll();
-        ImprovementDataHelper.ClearCache();
+        TetraDataIndex.invalidate();
         registration.register(ItemEffectIngredient.INSTANCE,
                 ShowAllEffects.get() ? getAllEffects() : List.of(),
                 ItemEffectIngredient.INSTANCE, ItemEffectIngredient.INSTANCE);
         registration.register(MaterialDataIngredient.INSTANCE,
-                ShowAllMaterials.get() ? DataManager.instance.materialData.getData().values().stream().toList() : List.of(),
+                ShowAllMaterials.get() ? TetraDataIndex.get().materials() : List.of(),
                 MaterialDataIngredient.INSTANCE, MaterialDataIngredient.INSTANCE);
         registration.register(ImprovementDataIngredient.INSTANCE,
-                ShowAllImprovements.get() ? flatData(DataManager.instance.improvementData) : List.of(),
+                ShowAllImprovements.get() ? TetraDataIndex.get().improvements() : List.of(),
                 ImprovementDataIngredient.INSTANCE, ImprovementDataIngredient.INSTANCE);
     }
 
@@ -148,14 +149,15 @@ public class TetraPlugin implements IModPlugin {
                             .filter(replacementDefinition -> {
                                 if (FilterEmptyReplacement.get()) {
                                     var items = ItemUtil.getItemsFromItemPredicate(replacementDefinition.predicate);
-                                    return items != null && !items.isEmpty();
+                                    return !items.isEmpty();
                                 }
                                 return true;
                             })
                             .toList()
             );
-            registration.addRecipes(ImprovementDataRecipeCategory.recipeType, flatData(DataManager.instance.improvementData));
-            registration.addRecipes(MaterialRecipeCategory.recipeType, DataManager.instance.materialData.getData().values().stream().toList());
+            var index = TetraDataIndex.get();
+            registration.addRecipes(ImprovementDataRecipeCategory.recipeType, index.improvements());
+            registration.addRecipes(MaterialRecipeCategory.recipeType, index.materials());
             registration.addRecipes(ModuleRecipeCategory.recipeType, ModuleRegistry.instance.getAllModules().stream().flatMap(module ->
                     Arrays.stream(module.getVariantData()).map(variantData -> new ModuleData(module, variantData))
             ).toList());

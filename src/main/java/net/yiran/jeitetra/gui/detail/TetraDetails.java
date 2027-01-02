@@ -10,14 +10,12 @@ import net.yiran.jeitetra.effect.ItemEffectLangManager;
 import net.yiran.jeitetra.ingredient.ImprovementDataIngredient;
 import net.yiran.jeitetra.ingredient.ItemEffectIngredient;
 import net.yiran.jeitetra.util.I18nWrapper;
-import se.mickelus.tetra.data.DataManager;
+import net.yiran.jeitetra.data.TetraDataIndex;
 import se.mickelus.tetra.items.modular.IModularItem;
 import se.mickelus.tetra.module.data.AspectData;
 import se.mickelus.tetra.module.data.EffectData;
 import se.mickelus.tetra.module.data.MaterialData;
 import se.mickelus.tetra.module.data.VariantData;
-
-import java.util.Arrays;
 
 /** Maps Tetra stats to rows. The header and ingredient slots stay in the recipe category. */
 public final class TetraDetails {
@@ -123,9 +121,8 @@ public final class TetraDetails {
         String description = IModularItem.getImprovementDescription(key);
         describe(row, key, description.equals("tetra.improvement." + key + ".description") ? "" : description);
         // A material can reference an improvement absent from this pack. Never link to a different level.
-        DataManager.instance.improvementData.getData().values().stream().flatMap(Arrays::stream)
-                .filter(data -> key.equals(data.key) && level == data.level)
-                .findFirst().ifPresent(data -> row.jei(ImprovementDataIngredient.INSTANCE, data));
+        var improvement = TetraDataIndex.get().improvement(key, level);
+        if (improvement != null) row.jei(ImprovementDataIngredient.INSTANCE, improvement);
     }
 
     private static void describe(DetailText row, String id, String description) {

@@ -14,6 +14,8 @@ import java.util.List;
 
 public class ImprovementRecipeIngredientRenderer implements IIngredientRenderer<ImprovementData> {
     public static ImprovementRecipeIngredientRenderer INSTANCE = new ImprovementRecipeIngredientRenderer();
+    private final RenderCache<ImprovementData, List<Component>> tooltips = new RenderCache<>(data -> List.of(
+            Component.literal(IModularItem.getImprovementName(data.key, data.level)), Component.literal(data.key)));
     private final RenderCache<ImprovementData, RenderLabel> titles = new RenderCache<>(data ->
             RenderLabel.of(data.key, I18nWrapper.get(IModularItem.getImprovementName(data.key, data.level))));
 
@@ -35,10 +37,7 @@ public class ImprovementRecipeIngredientRenderer implements IIngredientRenderer<
     @Override
     @SuppressWarnings("removal")
     public List<Component> getTooltip(ImprovementData improvementData, TooltipFlag tooltipFlag) {
-        return List.of(
-                Component.literal(IModularItem.getImprovementName(improvementData.key, improvementData.level)),
-                Component.literal(improvementData.key)
-        );
+        return tooltips.get(improvementData);
     }
 
 }

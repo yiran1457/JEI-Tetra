@@ -9,7 +9,7 @@ import net.minecraft.network.chat.Style;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.TooltipFlag;
 import net.yiran.jeitetra.gui.RenderCache;
-import net.yiran.jeitetra.util.helper.ImprovementDataHelper;
+import net.yiran.jeitetra.data.TetraDataIndex;
 import org.jetbrains.annotations.Nullable;
 import se.mickelus.tetra.items.modular.IModularItem;
 import se.mickelus.tetra.module.data.ImprovementData;
@@ -19,6 +19,8 @@ import java.util.List;
 @SuppressWarnings({"all", "removal"})
 public class ImprovementDataIngredient implements BasicIngredient<ImprovementData> {
     public static ImprovementDataIngredient INSTANCE = new ImprovementDataIngredient();
+    private final RenderCache<ImprovementData, List<Component>> tooltips = new RenderCache<>(data ->
+            List.of(Component.literal(getDisplayName(data))));
     private record Caption(String level, String name) {}
     private final RenderCache<ImprovementData, Caption> captions = new RenderCache<>(data -> {
         var font = Minecraft.getInstance().font;
@@ -53,8 +55,8 @@ public class ImprovementDataIngredient implements BasicIngredient<ImprovementDat
 
     @Override
     public void render(GuiGraphics guiGraphics, ImprovementData improvementData) {
-        var glyph = ImprovementDataHelper.getGlyphData(improvementData);
-        if (glyph != null) {
+        var glyph = TetraDataIndex.get().glyph(improvementData);
+        if (glyph != null && glyph.textureLocation != null) {
             RenderSystem.enableBlend();
             guiGraphics.setColor(1, 1, 1, 0.6f);
             guiGraphics.blit(
@@ -82,7 +84,7 @@ public class ImprovementDataIngredient implements BasicIngredient<ImprovementDat
 
     @Override
     public List<Component> getTooltip(ImprovementData improvementData, TooltipFlag tooltipFlag) {
-        return List.of(Component.literal(getDisplayName(improvementData)));
+        return tooltips.get(improvementData);
     }
 
     @Override
