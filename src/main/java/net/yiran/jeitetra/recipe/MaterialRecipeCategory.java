@@ -11,7 +11,6 @@ import mezz.jei.api.recipe.RecipeType;
 import mezz.jei.api.recipe.category.AbstractRecipeCategory;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.navigation.ScreenPosition;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
@@ -20,8 +19,7 @@ import net.yiran.jeitetra.ingredient.ItemEffectIngredient;
 import net.yiran.jeitetra.ingredient.MaterialDataIngredient;
 import net.yiran.jeitetra.ingredient.renderer.MaterialRecipeIngredientRenderer;
 import net.yiran.jeitetra.util.Drawables;
-import net.yiran.jeitetra.util.GuiCustomData;
-import net.yiran.jeitetra.util.GuiElementRecipeWidget;
+import net.yiran.jeitetra.gui.detail.TetraDetails;
 import net.yiran.jeitetra.util.ItemUtil;
 import se.mickelus.tetra.module.data.MaterialData;
 
@@ -42,10 +40,7 @@ public class MaterialRecipeCategory extends AbstractRecipeCategory<MaterialData>
 
     @Override
     public void createRecipeExtras(IRecipeExtrasBuilder builder, MaterialData recipe, IFocusGroup focuses) {
-        var element = new GuiCustomData(0, 25, 175, 175, recipe);
-        var widget = new GuiElementRecipeWidget(element, new ScreenPosition(0, 0), 175, 200);
-        builder.addWidget(widget);
-        builder.addGuiEventListener(widget);
+        TetraDetails.material(recipe).register(builder);
         super.createRecipeExtras(builder, recipe, focuses);
     }
 

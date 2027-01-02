@@ -9,15 +9,13 @@ import mezz.jei.api.recipe.RecipeIngredientRole;
 import mezz.jei.api.recipe.RecipeType;
 import mezz.jei.api.recipe.category.AbstractRecipeCategory;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.navigation.ScreenPosition;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.registries.ForgeRegistries;
 import net.yiran.jeitetra.ingredient.ImprovementDataIngredient;
 import net.yiran.jeitetra.ingredient.ItemEffectIngredient;
 import net.yiran.jeitetra.ingredient.renderer.ImprovementRecipeIngredientRenderer;
-import net.yiran.jeitetra.util.GuiCustomData;
-import net.yiran.jeitetra.util.GuiElementRecipeWidget;
+import net.yiran.jeitetra.gui.detail.TetraDetails;
 import se.mickelus.tetra.module.data.ImprovementData;
 
 public class ImprovementDataRecipeCategory extends AbstractRecipeCategory<ImprovementData> {
@@ -45,10 +43,7 @@ public class ImprovementDataRecipeCategory extends AbstractRecipeCategory<Improv
 
     @Override
     public void createRecipeExtras(IRecipeExtrasBuilder builder, ImprovementData recipe, IFocusGroup focuses) {
-        var element = new GuiCustomData(0, 25, 175, 175, recipe);
-        var widget = new GuiElementRecipeWidget(element, new ScreenPosition(0, 0), 175, 200);
-        builder.addWidget(widget);
-        builder.addGuiEventListener(widget);
+        TetraDetails.variant(recipe).register(builder);
         super.createRecipeExtras(builder, recipe, focuses);
     }
 

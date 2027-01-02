@@ -4,6 +4,17 @@
   "jeitetra.material.title": "材料图鉴",
   "jeitetra.module.title": "模块图鉴",
   "jeitetra.improvement.title": "改进图鉴",
+
+  "attribute.name.generic.armor.desc": "增加物理伤害减免。",
+  "attribute.name.generic.armor_toughness.desc": "降低敌方护甲值减少效果。",
+  "attribute.name.generic.attack_damage.desc": "完全蓄力攻击造成的物理伤害。",
+  "attribute.name.generic.attack_knockback.desc": "你的近战攻击击退敌人的距离，以半格为单位。",
+  "attribute.name.generic.attack_speed.desc": "你每秒能发动完全蓄力攻击的次数。",
+  "attribute.name.generic.knockback_resistance.desc": "你无视的击退量。",
+  "attribute.name.generic.luck.desc": "增加好事发生的可能性。",
+  "attribute.name.generic.max_health.desc": "你拥有的生命值点数。",
+  "attribute.name.generic.movement_speed.desc": "行走时的移动速度。",
+
   "tetra.holo.craft.materials.stat.experienceCost": "经验消耗",
   "tetra.holo.craft.materials.stat.hasTools": "模块有以下的工具等级",
   "tetra.holo.craft.materials.stat.magicCapacity": "魔法容量",

@@ -2,6 +2,7 @@ plugins {
     id 'idea'
     id 'java-library'
     id 'maven-publish'
+    id 'me.modmuss50.mod-publish-plugin' version '2.2.1'
     id 'net.neoforged.moddev.legacyforge' version '2.0.140'
     id("net.minecraftforge.accesstransformers") version "5.0.3"
     //id 'net.neoforged.moddev.legacyforge' version '2.0.107'
@@ -204,6 +205,33 @@ publishing {
 
 tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8' // Use the UTF-8 charset for Java compilation
+}
+
+def cfToken = providers.gradleProperty('curseforge_api_key')
+        .orElse(providers.environmentVariable('CURSEFORGE_API_KEY'))
+
+publishMods {
+    dryRun = providers.gradleProperty('publish_dry_run').map { it != 'false' }.orElse(true)
+    file = tasks.named('reobfJar').flatMap { it.archiveFile }
+    displayName = "${mod_name}-${mod_version}"
+    changelog = providers.fileContents(layout.projectDirectory.file('CHANGELOG.md')).asText
+    type = STABLE
+    modLoaders.add('forge')
+    maxRetries = 3
+
+    curseforge {
+        projectId = '1324872'
+        projectSlug = 'jei-tetra'
+        accessToken = cfToken
+        minecraftVersions.add(minecraft_version)
+        client = true
+        server = false
+        javaVersions.add(JavaVersion.VERSION_17)
+        changelogType = 'markdown'
+        requires('tetra')
+        requires('mutil')
+        requires('jei')
+    }
 }
 
 // IDEA no longer automatically downloads sources/javadoc jars for dependencies, so we need to explicitly enable the behavior.

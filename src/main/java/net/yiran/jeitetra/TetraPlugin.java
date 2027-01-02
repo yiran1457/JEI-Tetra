@@ -3,7 +3,10 @@ package net.yiran.jeitetra;
 import mezz.jei.api.IModPlugin;
 import mezz.jei.api.JeiPlugin;
 import mezz.jei.api.constants.VanillaTypes;
+import mezz.jei.api.ingredients.IIngredientType;
+import mezz.jei.api.recipe.RecipeIngredientRole;
 import mezz.jei.api.registration.*;
+import mezz.jei.api.runtime.IJeiRuntime;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraftforge.common.CreativeModeTabRegistry;
@@ -38,6 +41,24 @@ import static net.yiran.jeitetra.JEITetra.TMRVLOAD;
 
 @JeiPlugin
 public class TetraPlugin implements IModPlugin {
+    private static IJeiRuntime runtime;
+
+    @Override
+    public void onRuntimeAvailable(IJeiRuntime jeiRuntime) {
+        runtime = jeiRuntime;
+    }
+
+    @Override
+    public void onRuntimeUnavailable() {
+        runtime = null;
+    }
+
+    public static <T> void showRecipes(RecipeIngredientRole role, IIngredientType<T> type, T ingredient) {
+        if (runtime == null) return;
+        var focus = runtime.getJeiHelpers().getFocusFactory().createFocus(role, type, ingredient);
+        runtime.getRecipesGui().show(focus);
+    }
+
     @Override
     public ResourceLocation getPluginUid() {
         return new ResourceLocation(JEITetra.MODID, "common");
